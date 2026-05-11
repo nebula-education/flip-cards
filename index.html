@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lowers Trust or Builds Trust?</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Questrial&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #151821;
+    --cream: #F0EBD8;
+    --grey: #8A8FA8;
+    --purple: #6B63E8;
+    --blue: #3CC4F5;
+    --amber: #E8A44A;
+    --dark1: #1E2533;
+    --dark2: #1A1F2E;
+    --red: #E24B4A;
+    --green: #4CC97A;
+    --red-bg: #3D1F1F;
+    --green-bg: #1A3D2B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Questrial', sans-serif;
+    min-height: 100vh;
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .page { width: 100%; max-width: 860px; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 12px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .header-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: rgba(60,196,245,0.08);
+    border: 1px solid rgba(60,196,245,0.2);
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-family: 'Lora', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 10px;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--grey);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .progress-bar {
+    width: 240px;
+    height: 4px;
+    background: var(--dark1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--blue));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-text {
+    font-size: 13px;
+    color: var(--grey);
+    min-width: 60px;
+  }
+
+  /* Card area */
+  .card-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* Flip card */
+  .flip-container {
+    width: 100%;
+    max-width: 560px;
+    height: 260px;
+    perspective: 1200px;
+    cursor: pointer;
+    animation: fadeUp 0.5s 0.15s ease both;
+  }
+
+  .flip-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .flip-container.flipped .flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-front, .flip-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 40px;
+    text-align: center;
+  }
+
+  /* Front */
+  .flip-front {
+    background: var(--dark1);
+    border: 1px solid rgba(107,99,232,0.25);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .front-hint {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-bottom: 20px;
+  }
+
+  .front-message {
+    font-family: 'Lora', serif;
+    font-size: 18px;
+    color: var(--cream);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .front-tap {
+    font-size: 12px;
+    color: var(--grey);
+    opacity: 0.6;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Back */
+  .flip-back {
+    transform: rotateY(180deg);
+    gap: 0;
+  }
+
+  .flip-back.back-lowers {
+    background: var(--red-bg);
+    border: 1.5px solid rgba(226,75,74,0.4);
+    box-shadow: 0 8px 32px rgba(226,75,74,0.15);
+  }
+
+  .flip-back.back-builds {
+    background: var(--green-bg);
+    border: 1.5px solid rgba(76,201,122,0.4);
+    box-shadow: 0 8px 32px rgba(76,201,122,0.15);
+  }
+
+  .back-verdict {
+    font-family: 'Lora', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .back-lowers .back-verdict { color: var(--red); }
+  .back-builds .back-verdict { color: var(--green); }
+
+  .back-signal {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .back-lowers .back-signal {
+    background: rgba(226,75,74,0.15);
+    color: #F0A89A;
+    border: 1px solid rgba(226,75,74,0.3);
+  }
+
+  .back-builds .back-signal {
+    background: rgba(76,201,122,0.15);
+    color: #8EEAAA;
+    border: 1px solid rgba(76,201,122,0.3);
+  }
+
+  .back-why {
+    font-size: 14px;
+    color: var(--cream);
+    opacity: 0.85;
+    line-height: 1.5;
+  }
+
+  .back-why strong {
+    opacity: 1;
+    font-weight: 700;
+  }
+
+  /* Navigation */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+
+  .btn-nav {
+    background: var(--dark1);
+    color: var(--cream);
+    border: 1px solid rgba(107,99,232,0.3);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-nav:hover:not(:disabled) {
+    background: var(--purple);
+    border-color: var(--purple);
+  }
+
+  .btn-nav:disabled { opacity: 0.3; cursor: default; }
+
+  .btn-flip {
+    background: var(--purple);
+    color: var(--cream);
+    border: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-family: 'Questrial', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 160px;
+  }
+
+  .btn-flip:hover { background: #5a52d5; transform: translateY(-1px); }
+
+  /* Card dots */
+  .card-dots {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.5s 0.25s ease both;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dark1);
+    border: 1px solid rgba(107,99,232,0.3);
+    transition: all 0.3s ease;
+  }
+
+  .dot.active { background: var(--purple); border-color: var(--purple); }
+  .dot.seen-lowers { background: rgba(226,75,74,0.5); border-color: var(--red); }
+  .dot.seen-builds { background: rgba(76,201,122,0.5); border-color: var(--green); }
+
+  /* Results */
+  .results-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .results-screen.visible { display: block; }
+
+  .results-icon { font-size: 52px; margin-bottom: 18px; }
+
+  .results-title {
+    font-family: 'Lora', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 10px;
+  }
+
+  .results-sub {
+    font-size: 15px;
+    color: var(--grey);
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .btn-restart {
+    background: transparent;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-family: 'Questrial', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-restart:hover { background: var(--blue); color: var(--bg); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Lowers trust or builds trust?</h1>
+    <p>Read each advisor message and decide: does it <strong style="color:#E24B4A">lower trust</strong> or <strong style="color:#4CC97A">build trust</strong>? Form your answer — then flip the card to check.</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:10%"></div>
+    </div>
+    <div class="progress-text" id="progressText">1 / 10</div>
+  </div>
+
+  <!-- Card area -->
+  <div class="card-area" id="cardArea">
+
+    <div class="flip-container" id="flipCard" onclick="flipCard()">
+      <div class="flip-inner" id="flipInner">
+        <div class="flip-front" id="cardFront">
+          <div class="front-hint">Advisor message</div>
+          <div class="front-message" id="frontMessage"></div>
+          <div class="front-tap">↓ tap to reveal</div>
+        </div>
+        <div class="flip-back" id="cardBack">
+          <div class="back-verdict" id="backVerdict"></div>
+          <div class="back-signal" id="backSignal"></div>
+          <div class="back-why" id="backWhy"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-row">
+      <button class="btn-nav" id="btnPrev" onclick="prevCard()" disabled>←</button>
+      <button class="btn-flip" onclick="flipCard()" id="btnFlip">Reveal answer</button>
+      <button class="btn-nav" id="btnNext" onclick="nextCard()">→</button>
+    </div>
+
+    <!-- Dots -->
+    <div class="card-dots" id="cardDots"></div>
+
+  </div>
+
+  <!-- Results -->
+  <div class="results-screen" id="resultsScreen">
+    <div class="results-icon">✨</div>
+    <div class="results-title">All cards reviewed!</div>
+    <div class="results-sub">You've gone through all 10 trust signals.<br>The more you recognize these patterns, the faster you'll spot them in real sessions.</div>
+    <button class="btn-restart" onclick="restart()">Review again</button>
+  </div>
+
+</div>
+
+<script>
+const cards = [
+  {
+    front: '"Checking on it for you, just a minute."',
+    builds: false,
+    verdict: '❌ Lowers trust',
+    signal: 'Delay without value',
+    why: 'Shows process, not thinking. The client sees waiting — not progress.'
+  },
+  {
+    front: '"What stands out first is that this pattern didn\'t start now — it\'s been building over time."',
+    builds: true,
+    verdict: '✅ Builds trust',
+    signal: 'Early insight',
+    why: 'Moves the situation forward immediately. The client feels something real is happening.'
+  },
+  {
+    front: '"I completely understand your concerns, dear."',
+    builds: false,
+    verdict: '❌ Lowers trust',
+    signal: 'Scripted empathy',
+    why: 'Sounds supportive but not connected to the situation. Feels generic and repeatable.'
+  },
+  {
+    front: '"It feels like you\'re stuck between wanting clarity and being afraid of what you might hear."',
+    builds: true,
+    verdict: '✅ Builds trust',
+    signal: 'Articulating emotions',
+    why: 'Reflects the client\'s inner state. Makes them feel seen — not just heard.'
+  },
+  {
+    front: '"Communication is key in relationships."',
+    builds: false,
+    verdict: '❌ Lowers trust',
+    signal: 'Lack of personalization',
+    why: 'Generic, not situation-based. Could apply to anyone — proves nothing.'
+  },
+  {
+    front: '"What I\'m seeing is that his inconsistency is what\'s keeping you in this uncertainty."',
+    builds: true,
+    verdict: '✅ Builds trust',
+    signal: 'Personalized analysis',
+    why: 'Explains the specific dynamic clearly. The client gains new understanding.'
+  },
+  {
+    front: '"I\'ve helped over 1000 clients with similar situations."',
+    builds: false,
+    verdict: '❌ Lowers trust',
+    signal: 'Transactional authority',
+    why: 'Shifts focus away from the client. Feels like a sales pitch, not a reading.'
+  },
+  {
+    front: '"I can also look at what may change here in the next few weeks — especially if you\'re wondering whether he\'ll take action."',
+    builds: true,
+    verdict: '✅ Builds trust',
+    signal: 'Context-driven continuation',
+    why: 'Follows the client\'s concern naturally. Feels like one connected conversation.'
+  },
+  {
+    front: '"Just trust the journey, you\'ve got this!"',
+    builds: false,
+    verdict: '❌ Lowers trust',
+    signal: 'Empty reassurance',
+    why: 'No real insight or relevance. Feels like a script, not a response.'
+  },
+  {
+    front: '"There seems to be a delay, but I\'m still here with you and continuing to look into your situation."',
+    builds: true,
+    verdict: '✅ Builds trust',
+    signal: 'Transparency + presence',
+    why: 'Maintains connection during disruption. Shows the advisor is present even when things go wrong.'
+  }
+];
+
+let current = 0;
+let flipped = false;
+let seen = new Array(cards.length).fill(false);
+
+function init() {
+  buildDots();
+  renderCard();
+}
+
+function buildDots() {
+  const container = document.getElementById('cardDots');
+  container.innerHTML = '';
+  cards.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.id = `dot-${i}`;
+    dot.onclick = () => goTo(i);
+    container.appendChild(dot);
+  });
+}
+
+function renderCard() {
+  const card = cards[current];
+  flipped = false;
+
+  const flipCard = document.getElementById('flipCard');
+  const flipInner = document.getElementById('flipInner');
+  flipCard.classList.remove('flipped');
+
+  document.getElementById('frontMessage').textContent = card.front;
+
+  const back = document.getElementById('cardBack');
+  back.className = 'flip-back ' + (card.builds ? 'back-builds' : 'back-lowers');
+
+  document.getElementById('backVerdict').textContent = card.verdict;
+  document.getElementById('backSignal').textContent = card.signal;
+  document.getElementById('backWhy').textContent = card.why;
+
+  document.getElementById('btnFlip').textContent = 'Reveal answer';
+  document.getElementById('btnPrev').disabled = current === 0;
+  document.getElementById('btnNext').disabled = false;
+
+  // Progress
+  document.getElementById('progressFill').style.width = `${((current + 1) / cards.length) * 100}%`;
+  document.getElementById('progressText').textContent = `${current + 1} / ${cards.length}`;
+
+  // Dots
+  cards.forEach((_, i) => {
+    const dot = document.getElementById(`dot-${i}`);
+    dot.className = 'dot';
+    if (i === current) dot.classList.add('active');
+    else if (seen[i]) {
+      dot.classList.add(cards[i].builds ? 'seen-builds' : 'seen-lowers');
+    }
+  });
+}
+
+function flipCard() {
+  const flipCard = document.getElementById('flipCard');
+  if (!flipped) {
+    flipCard.classList.add('flipped');
+    flipped = true;
+    seen[current] = true;
+    document.getElementById('btnFlip').textContent = 'Flip back';
+    // Update dot
+    const dot = document.getElementById(`dot-${current}`);
+    dot.className = 'dot active ' + (cards[current].builds ? 'seen-builds' : 'seen-lowers');
+  } else {
+    flipCard.classList.remove('flipped');
+    flipped = false;
+    document.getElementById('btnFlip').textContent = 'Reveal answer';
+  }
+}
+
+function nextCard() {
+  if (current < cards.length - 1) {
+    current++;
+    renderCard();
+  } else {
+    // All done
+    document.getElementById('cardArea').style.display = 'none';
+    document.getElementById('resultsScreen').classList.add('visible');
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressText').textContent = '10 / 10';
+  }
+}
+
+function prevCard() {
+  if (current > 0) {
+    current--;
+    renderCard();
+  }
+}
+
+function goTo(idx) {
+  current = idx;
+  renderCard();
+}
+
+function restart() {
+  current = 0;
+  seen = new Array(cards.length).fill(false);
+  flipped = false;
+  document.getElementById('cardArea').style.display = 'flex';
+  document.getElementById('resultsScreen').classList.remove('visible');
+  buildDots();
+  renderCard();
+}
+
+init();
+</script>
+</body>
+</html>
